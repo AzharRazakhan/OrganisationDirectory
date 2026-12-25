@@ -1,0 +1,10 @@
+﻿<main class="shell">
+ <header class="topbar"><div class="brand"><span class="brand-mark">O</span><span>ORG<span class="brand-light">/DESK</span></span></div><span class="workspace">OPERATIONS <span class="workspace-dot"></span></span></header>
+ <section class="intro"><div><p class="eyebrow">WORKSPACE / DIRECTORY</p><h1>{{t('title')}}</h1><p class="subtitle">{{t('subtitle')}}</p></div><button class="primary" (click)="modal.set(true)"><span class="plus">+</span>{{t('add')}}</button></section>
+ <section class="toolbar"><app-organisation-filters [query]="query()" [status]="status()" [statuses]="statuses" [translate]="t.bind(this)" (searchChange)="search($event)" (statusChange)="filter($event)"/><div class="result-count"><span class="count-dot"></span>{{filtered().length}} {{t('pageCount')}}</div></section>
+ @if(loading()){<section class="state-card"><span class="spinner"></span><p>{{t('loading')}}</p></section>}@else if(error()){<section class="state-card error-state"><span class="state-icon">!</span><p>{{t('error')}}</p><button class="secondary" (click)="serviceRef.load()">{{t('retry')}}</button></section>}@else if(filtered().length===0){<section class="state-card"><span class="empty-icon">?</span><p>{{t('empty')}}</p></section>}@else{
+ <app-organisation-list [rows]="pageRows()" [sort]="sort()" [ascending]="ascending()" [translate]="t.bind(this)" (sortChange)="changeSort($event)"/>
+ <app-organisation-pagination [page]="page()" [pages]="pages()" [pageSize]="pageSize()" [total]="filtered().length" [translate]="t.bind(this)" (pageChange)="goToPage($event)" (pageSizeChange)="changePageSize($event)"/>}
+ <div class="footnote"><span>DIRECTORY DATA · LOCAL DEMO</span><span>LAST SYNC JUST NOW</span></div>
+</main>
+@if(modal()){<div class="overlay" (click)="modal.set(false)"><section class="dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><app-organisation-form [form]="form" [statuses]="statuses" [translate]="t.bind(this)" [showError]="showError.bind(this)" [message]="message.bind(this)" (save)="create()" (cancel)="modal.set(false)"/></section></div>}
