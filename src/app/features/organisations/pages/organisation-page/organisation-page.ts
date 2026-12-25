@@ -1,4 +1,4 @@
-﻿import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, signal } from '@angular/core';
+﻿import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, Validators, AbstractControl, ValidationErrors, ReactiveFormsModule } from '@angular/forms';
 import { OrganisationService } from '../../../../core/services/organisation';
 import { OrganisationStatus } from '../../../../core/models/organisation.model';
@@ -13,7 +13,6 @@ import { OrganisationPagination } from '../../components/organisation-pagination
   imports: [ReactiveFormsModule, OrganisationFilters, OrganisationList, OrganisationForm, OrganisationPagination],
   templateUrl: './organisation-page.html',
   styleUrl: './organisation-page.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class OrganisationPage {
   readonly Math = Math;

@@ -34,9 +34,9 @@ The output is written to `dist/organisation-directory/`.
 
 ## Local data behavior
 
-`public/organisations.json` contains the deliberately inconsistent seed fixture. The service waits 400–900 ms before loading and simulates a 15% list-request failure rate. It normalizes malformed values for display and expands the 14 seed rows to 140 local demo rows.
+`public/organisations.json` contains the deliberately inconsistent 14-row seed fixture. The service normalizes malformed values for display and expands it to exactly 137 local demo rows. Simulated requests wait 400–900 ms, contain at most 25 records, have a 15% failure chance, and are guarded to five per rolling minute.
 
-This is a frontend mock, not a backend. In particular, it does not implement the brief's 137-record dataset, server-side requests capped at 25 records, or a five-requests-per-minute limit. Creating an organisation changes in-memory state only and is lost on reload. These tradeoffs and the fixture normalization rules are described in [DECISIONS.md](DECISIONS.md).
+This is a frontend mock, not a backend: the chunking and rate guard simulate the API constraints locally rather than calling a remote service. Creating an organisation changes in-memory state only and is lost on reload. These tradeoffs and the fixture normalization rules are described in [DECISIONS.md](DECISIONS.md).
 
 ## Project map
 

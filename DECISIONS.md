@@ -1,32 +1,30 @@
 # Decisions
 
-Short record of the choices that shape this implementation, including the alternatives I considered and the tradeoffs I accepted.
-
 ## Conflicting requirements
 
-- **One page versus the API request limit:** I chose pagination. The table shows 10 rows by default and offers 10, 25, or 50 rows per page. A real API adapter must still request at most 25 records at a time and respect the five-requests-per-minute limit; changing the client page size does not authorize larger API requests. I gave up the ops team's preference to see every organisation on one page because a full unbounded request conflicts with the stated API contract and makes slow, rate-limited loading worse. The current fixture adapter is local and expands its 14 seed rows into 140 display rows; it is a UI demonstration, not an implementation of server pagination or the specified 137-record total.
-- **Dot-only status versus accessible status:** I show a coloured dot and a visible text label for each status. I gave up the designer's cleaner dot-only presentation because users must be able to identify status without relying on colour. Unknown or malformed values are labelled “Unknown.”
+- **Show all records or respect the API limit:** I chose pagination. The UI displays 10 rows by default and offers 10, 25, or 50 rows per page. The local fixture adapter builds the 137-record display dataset in chunks capped at 25 and refuses a sixth request within a rolling minute. I gave up the ops team's preference to show all organisations on one page because it conflicts with the stated API maximum and rate limit.
+- **Status dot only or accessible status:** I show the coloured dot with a visible text label. I gave up the designer's cleaner dot-only table because status must remain understandable without colour perception. Invalid statuses display as “Unknown.”
 
-## Data and loading
+## Data and behavior
 
-- **Preserve source messiness:** I load the fixture as supplied and normalize it at the boundary into a display model. I do not edit the fixture to hide invalid records. This keeps rendering and sorting predictable while retaining a clear place to handle malformed API data.
-- **Fallbacks:** Empty or null names receive an “Unnamed organisation” label with a row number. Known statuses are case-normalized; unrecognized values (including `actve`) become `unknown`. Numeric strings for member counts and millisecond timestamps are accepted. Negative or invalid counts, invalid dates, and malformed owner emails become unavailable values in the table. Duplicate fixture IDs are replaced with unique display IDs during demo expansion so Angular can track rows reliably.
-- **Mock request behavior:** The local JSON request waits a random 400–900 ms and has a simulated 15% list failure, with a retry affordance. The 14 fixture records are repeated ten times to create 140 local demo rows. This makes sorting, filtering, and pagination easy to inspect; it intentionally does not claim to reproduce the brief's 137-record API.
-- **Create behavior:** The form validates required fields, name length (3–80), case-insensitive uniqueness against the currently loaded list, email format, and non-negative member count. Errors appear after a field is touched. Creating a record updates local state only; persistence is outside the no-backend scope.
+- **Fixture fidelity:** The raw fixture remains in `public/organisations.json`, including empty/null values, duplicate IDs, inconsistent status casing, invalid fields, and the intentionally garbled organisation name. Normalization happens after loading, at the boundary to the display model.
+- **Normalization:** Blank names receive a row-specific fallback. Known statuses are lowercased; unrecognized statuses become `unknown`. Numeric member-count strings and millisecond timestamps are accepted. Negative or invalid counts, invalid dates, and malformed owner emails display as unavailable. Repeated demo records receive unique IDs so Angular can track them.
+- **Dataset size:** The fixture contains 14 seed rows. The local adapter expands them deterministically to exactly 137 display records by cycling the seed rows and adding a suffix on repeated names. This keeps all original quirks represented and matches the requested total.
+- **Mock requests:** Each simulated request waits 400–900 ms. A request has a 15% simulated failure chance; loading and retry states are provided. Chunks contain at most 25 records, with a five-request rolling-minute guard. There is no backend; the mock models those API constraints locally.
+- **Create form:** Name is required, 3–80 characters, and case-insensitively unique against the loaded records. Status and valid owner email are required; member count may be empty or zero and above. Field messages appear after blur/touch. New records live in memory and do not persist after reload.
+- **Shareable filters:** Search and status use URL query parameters `q` and `status`; search is debounced by 250 ms. Sort and current page remain local because only filters are required to be reflected in the URL.
 
-## Interaction and implementation
+## Implementation choices
 
-- **Shareable filters:** Search and status are stored in the URL as `q` and `status` query parameters. Search changes are debounced by 250 ms. This makes a filtered view bookmarkable and shareable; sort and pagination remain local because the brief only requires the filters in the URL.
-- **Component boundaries:** The page coordinates state and routing. Separate standalone filters, list, form, and pagination components own their markup and styles, and communicate through inputs and outputs. I chose this over putting the whole screen in one page template so each UI responsibility is visible and independently maintainable.
-- **State model:** Angular signals hold view state; typed reactive non-nullable forms handle create validation. Dependency injection uses `inject()`, and the templates use Angular's `@if` / `@for` control flow.
-- **Translations:** User-facing application copy is read from `public/en.json`. The file provides the single English translation source requested; the assessment does not require additional translated locales.
-- **Design tokens:** Brand, surface, status, and spacing values are CSS custom properties in `src/styles.scss`. Component styles reference these tokens so the brand palette can be adjusted centrally.
-- **Accessibility:** Status text accompanies colour; form controls have labels and invalid state attributes; table sort controls and modal controls are buttons. A production-ready dialog would also need focus trapping, focus restoration, and Escape-key handling.
+- **Components and state:** The page coordinates routing and state. Standalone filters, list, form, and pagination components own their markup and styles and communicate through inputs and outputs. Signals hold view state; typed non-nullable reactive forms handle validation; `inject()` provides dependencies; templates use `@if` and `@for`.
+- **Translations:** Visible application copy is loaded from `public/en.json`. One English file is used as requested; shipping translated locales is outside this assessment.
+- **Design tokens:** Global colour and spacing custom properties live in `src/styles.scss`, and component styles reference them so brand changes can be made centrally.
+- **Accessibility:** Text accompanies status colour, labels identify form inputs, and interactive controls are buttons. A production dialog should also trap focus, restore focus on close, and support Escape.
 
 ## AI use
 
-- **Declaration:** I used ChatGPT/Codex while building this submission. It helped inspect the scaffold, draft and revise Angular component code and styles, and review the fixture handling and documentation. I am responsible for the final implementation and will review and explain the code I submit, including changes suggested by the tool.
+- I used ChatGPT/Codex to inspect the scaffold, draft and revise Angular code and styles, and review fixture handling and documentation. I am responsible for the submitted code and will review and explain every line, including AI-assisted changes.
 
 ## With two more days
 
-- I would replace the local fixture adapter with an API-shaped service that fetches pages of at most 25 records and applies the five-requests-per-minute constraint, then make the dataset contain exactly 137 records. I would also add focused tests for normalization, URL state, duplicate-name validation, and loading failures, and finish dialog keyboard focus management.
+- I would connect the chunked adapter to a real API, add automated coverage for normalization, URL state, duplicate-name validation, and request failures, and complete dialog keyboard focus handling.
